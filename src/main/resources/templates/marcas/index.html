@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Gestión de Marcas — Tecsup</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+
+    <style>
+        :root {
+            --primary:     #2563eb;
+            --primary-dark:#1d4ed8;
+            --secondary:   #64748b;
+            --success:     #16a34a;
+            --danger:      #dc2626;
+            --warning:     #d97706;
+            --bg:          #f1f5f9;
+            --card-bg:     #ffffff;
+            --text:        #0f172a;
+            --text-muted:  #64748b;
+            --border:      #e2e8f0;
+            --radius:      12px;
+            --shadow:      0 4px 24px rgba(15,23,42,.07);
+        }
+
+        * { font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: var(--text); }
+
+        /* ── Navbar ────────────────────────────── */
+        .navbar-custom {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            box-shadow: 0 2px 16px rgba(37,99,235,.3);
+        }
+        .navbar-brand-custom {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            color: #fff !important;
+        }
+        .navbar-subtitle {
+            font-size: .72rem;
+            color: rgba(255,255,255,.65);
+            font-weight: 400;
+        }
+        .nav-badge {
+            font-size: .68rem;
+            background: rgba(255,255,255,.15);
+            color: #fff;
+            border-radius: 20px;
+            padding: 2px 10px;
+        }
+
+        /* ── Cards ──────────────────────────────── */
+        .card-custom {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+        .card-header-custom {
+            background: transparent;
+            border-bottom: 1px solid var(--border);
+            padding: 1.1rem 1.5rem;
+        }
+
+        /* ── Search section ────────────────────── */
+        .search-card { border-left: 4px solid var(--primary); }
+        .search-label {
+            font-size: .78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            margin-bottom: .3rem;
+        }
+        .form-control-search {
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            padding: .55rem .9rem;
+            font-size: .88rem;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .form-control-search:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+            outline: none;
+        }
+
+        /* ── Buttons ────────────────────────────── */
+        .btn-primary-custom {
+            background: var(--primary);
+            border: none;
+            color: #fff;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: .88rem;
+            padding: .55rem 1.25rem;
+            transition: background .2s, transform .1s;
+        }
+        .btn-primary-custom:hover { background: var(--primary-dark); transform: translateY(-1px); }
+        .btn-outline-custom {
+            background: transparent;
+            border: 1.5px solid var(--border);
+            color: var(--text-muted);
+            border-radius: 8px;
+            font-size: .88rem;
+            padding: .55rem 1.1rem;
+        }
+        .btn-outline-custom:hover { border-color: var(--secondary); color: var(--text); }
+
+        /* ── Table ──────────────────────────────── */
+        .table-custom thead th {
+            background: #f8fafc;
+            font-size: .75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            color: var(--text-muted);
+            border-bottom: 2px solid var(--border);
+            padding: .85rem 1rem;
+        }
+        .table-custom tbody td {
+            padding: .85rem 1rem;
+            vertical-align: middle;
+            font-size: .88rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .table-custom tbody tr:hover { background: #f8fafc; }
+        .table-custom tbody tr:last-child td { border-bottom: none; }
+
+        .marca-nombre { font-weight: 600; color: var(--text); }
+        .marca-id { font-weight: 700; color: var(--primary); font-size: .85rem; }
+        .marca-anio {
+            font-size: .82rem;
+            color: var(--text-muted);
+            background: #f1f5f9;
+            border-radius: 6px;
+            padding: 2px 8px;
+            display: inline-block;
+        }
+
+        /* ── Badges ────────────────────────────── */
+        .badge-activo {
+            background: #dcfce7; color: #15803d;
+            font-weight: 600; font-size: .75rem;
+            border-radius: 20px; padding: 4px 12px;
+        }
+        .badge-inactivo {
+            background: #fee2e2; color: #b91c1c;
+            font-weight: 600; font-size: .75rem;
+            border-radius: 20px; padding: 4px 12px;
+        }
+
+        /* ── Action Buttons ─────────────────────── */
+        .btn-edit {
+            background: #eff6ff; color: #2563eb;
+            border: 1px solid #bfdbfe;
+            border-radius: 7px; padding: 5px 12px;
+            font-size: .8rem; font-weight: 600;
+            transition: all .15s;
+        }
+        .btn-edit:hover { background: #dbeafe; }
+        .btn-delete {
+            background: #fff1f2; color: #dc2626;
+            border: 1px solid #fecaca;
+            border-radius: 7px; padding: 5px 12px;
+            font-size: .8rem; font-weight: 600;
+            transition: all .15s;
+        }
+        .btn-delete:hover { background: #fee2e2; }
+
+        /* ── Count badge ────────────────────────── */
+        .count-badge {
+            background: #eff6ff;
+            color: var(--primary);
+            font-weight: 700;
+            font-size: .8rem;
+            border-radius: 20px;
+            padding: 3px 12px;
+        }
+
+        /* ── Empty state ────────────────────────── */
+        .empty-state {
+            text-align: center;
+            padding: 3.5rem 1rem;
+            color: var(--text-muted);
+        }
+        .empty-state i { font-size: 3rem; margin-bottom: 1rem; opacity: .35; }
+
+        /* ── Loading spinner ────────────────────── */
+        .loading-row td { text-align: center; padding: 2.5rem; }
+
+        /* ── Modal ──────────────────────────────── */
+        .modal-content { border-radius: var(--radius); border: none; box-shadow: 0 20px 60px rgba(0,0,0,.15); }
+        .modal-header { border-bottom: 1px solid var(--border); padding: 1.25rem 1.5rem; }
+        .modal-title { font-weight: 700; font-size: 1.05rem; }
+        .modal-footer { border-top: 1px solid var(--border); padding: 1rem 1.5rem; }
+        .form-label-modal {
+            font-size: .8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            margin-bottom: .3rem;
+        }
+        .form-control-modal, .form-select-modal {
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: .9rem;
+            padding: .55rem .9rem;
+        }
+        .form-control-modal:focus, .form-select-modal:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+        }
+
+        /* ── Toast ──────────────────────────────── */
+        .toast-container { z-index: 9999; }
+        .toast-success { border-left: 4px solid var(--success); }
+        .toast-danger  { border-left: 4px solid var(--danger);  }
+        .toast-warning { border-left: 4px solid var(--warning); }
+
+        /* ── Implementación badge ───────────────── */
+        .impl-badge {
+            font-size: .68rem; font-weight: 700;
+            letter-spacing: .5px; text-transform: uppercase;
+            border-radius: 6px; padding: 3px 8px;
+        }
+        .impl-jpa    { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+        .impl-native { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+
+        /* ── Mode switcher ──────────────────────── */
+        .mode-toggle .btn { border-radius: 8px; font-size: .82rem; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════════ NAVBAR ═══════════════════════ -->
+<nav class="navbar navbar-expand-lg navbar-custom py-2">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+            <div class="d-flex align-items-center justify-content-center rounded-2"
+                 style="width:36px;height:36px;background:rgba(255,255,255,.15)">
+                <i class="bi bi-phone-fill" style="font-size:1.1rem;color:#fff"></i>
+            </div>
+            <div>
+                <div class="navbar-brand-custom mb-0">Marcas de Celulares</div>
+                <div class="navbar-subtitle">Gestión CRUD — Tecsup</div>
+            </div>
+        </a>
+        <div class="d-flex align-items-center gap-3 ms-auto">
+            <span class="nav-badge"><i class="bi bi-database me-1"></i>PostgreSQL</span>
+            <a href="/swagger-ui.html" target="_blank"
+               class="btn btn-sm d-flex align-items-center gap-1"
+               style="background:rgba(255,255,255,.12);color:#fff;border-radius:8px;border:1px solid rgba(255,255,255,.2);font-size:.8rem;font-weight:600;">
+                <i class="bi bi-file-earmark-code"></i> Swagger API
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- ═══════════════════════ MAIN ═══════════════════════ -->
+<div class="container-fluid px-4 py-4" style="max-width:1300px">
+
+    <!-- ── Selector de implementación ── -->
+    <div class="d-flex align-items-center justify-content-end gap-2 mb-3 mode-toggle">
+        <small class="text-muted fw-semibold me-1" style="font-size:.78rem">IMPLEMENTACIÓN:</small>
+        <button id="btnJpa" class="btn btn-sm btn-primary" onclick="setMode('jpa')">
+            <i class="bi bi-layers me-1"></i>JPA
+        </button>
+        <button id="btnNative" class="btn btn-sm btn-outline-secondary" onclick="setMode('native')">
+            <i class="bi bi-terminal me-1"></i>Stored Procedures
+        </button>
+    </div>
+
+    <!-- ── Sección de búsqueda ── -->
+    <div class="card card-custom search-card mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <i class="bi bi-search text-primary"></i>
+                <h6 class="mb-0 fw-700" style="font-weight:700">Buscar Marcas</h6>
+                <span class="ms-auto" id="modeLabel">
+                    <span class="impl-badge impl-jpa">JPA</span>
+                </span>
+            </div>
+            <div class="row g-3">
+                <div class="col-12 col-md-4">
+                    <label class="search-label">
+                        <i class="bi bi-tag me-1"></i>Nombre de Marca
+                    </label>
+                    <input type="text" id="searchNombre" class="form-control form-control-search"
+                           placeholder="ej: Apple, Samsung…" oninput="buscarConDebounce()"/>
+                </div>
+                <div class="col-12 col-md-4">
+                    <label class="search-label">
+                        <i class="bi bi-geo-alt me-1"></i>País de Origen
+                    </label>
+                    <input type="text" id="searchPaisOrigen" class="form-control form-control-search"
+                           placeholder="ej: China, Corea del Sur…" oninput="buscarConDebounce()"/>
+                </div>
+                <div class="col-12 col-md-4">
+                    <label class="search-label">
+                        <i class="bi bi-card-text me-1"></i>Descripción
+                    </label>
+                    <input type="text" id="searchDescripcion" class="form-control form-control-search"
+                           placeholder="Palabras clave…" oninput="buscarConDebounce()"/>
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-primary-custom" onclick="buscar()">
+                    <i class="bi bi-search me-1"></i>Buscar
+                </button>
+                <button class="btn btn-outline-custom" onclick="limpiarBusqueda()">
+                    <i class="bi bi-x-circle me-1"></i>Limpiar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Tabla ── -->
+    <div class="card card-custom">
+        <div class="card-header-custom d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-table text-primary"></i>
+                <h6 class="mb-0" style="font-weight:700">Listado de Marcas</h6>
+                <span class="count-badge" id="totalCount">0 registros</span>
+            </div>
+            <button class="btn btn-primary-custom" onclick="abrirModalCrear()">
+                <i class="bi bi-plus-circle me-1"></i>Nueva Marca
+            </button>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-custom mb-0">
+                <thead>
+                    <tr>
+                        <th style="width:60px">#</th>
+                        <th>Nombre</th>
+                        <th>País de Origen</th>
+                        <th>Año Fund.</th>
+                        <th>Descripción</th>
+                        <th style="width:110px">Estado</th>
+                        <th style="width:130px" class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaMarcas">
+                    <tr class="loading-row">
+                        <td colspan="7">
+                            <div class="d-flex justify-content-center align-items-center gap-2 text-muted">
+                                <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                                <span>Cargando marcas…</span>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- ═══════════════ MODAL CREAR / EDITAR ═══════════════ -->
+<div class="modal fade" id="modalMarca" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="d-flex align-items-center justify-content-center rounded-2"
+                         style="width:34px;height:34px;background:#eff6ff">
+                        <i class="bi bi-phone-fill text-primary"></i>
+                    </div>
+                    <h5 class="modal-title" id="modalTitulo">Nueva Marca</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="formMarca" novalidate>
+                    <div class="row g-3">
+                        <!-- Nombre -->
+                        <div class="col-12 col-md-6">
+                            <label class="form-label-modal">
+                                <i class="bi bi-tag me-1"></i>Nombre *
+                            </label>
+                            <input type="text" id="fNombre" class="form-control form-control-modal"
+                                   placeholder="ej: Apple, Samsung…" maxlength="100" required/>
+                            <div class="invalid-feedback">El nombre es obligatorio.</div>
+                        </div>
+                        <!-- País -->
+                        <div class="col-12 col-md-6">
+                            <label class="form-label-modal">
+                                <i class="bi bi-geo-alt me-1"></i>País de Origen
+                            </label>
+                            <input type="text" id="fPaisOrigen" class="form-control form-control-modal"
+                                   placeholder="ej: Estados Unidos" maxlength="100"/>
+                        </div>
+                        <!-- Año -->
+                        <div class="col-12 col-md-6">
+                            <label class="form-label-modal">
+                                <i class="bi bi-calendar3 me-1"></i>Año de Fundación
+                            </label>
+                            <input type="number" id="fAnioFundacion" class="form-control form-control-modal"
+                                   placeholder="ej: 1976" min="1800" max="2099"/>
+                        </div>
+                        <!-- Estado -->
+                        <div class="col-12 col-md-6 d-flex align-items-end">
+                            <div class="form-check form-switch" style="padding-left:3rem">
+                                <input class="form-check-input" type="checkbox" id="fEstado" checked/>
+                                <label class="form-check-label fw-semibold" for="fEstado">Marca Activa</label>
+                            </div>
+                        </div>
+                        <!-- Descripción -->
+                        <div class="col-12">
+                            <label class="form-label-modal">
+                                <i class="bi bi-card-text me-1"></i>Descripción
+                            </label>
+                            <textarea id="fDescripcion" class="form-control form-control-modal" rows="3"
+                                      placeholder="Descripción general de la marca…"></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer gap-2">
+                <button type="button" class="btn btn-outline-custom" data-bs-dismiss="modal">
+                    <i class="bi bi-x me-1"></i>Cancelar
+                </button>
+                <button type="button" class="btn btn-primary-custom" id="btnGuardar" onclick="guardarMarca()">
+                    <i class="bi bi-check-lg me-1"></i>Guardar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════ MODAL ELIMINAR ═══════════════ -->
+<div class="modal fade" id="modalEliminar" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center px-4 pb-2">
+                <div class="d-flex align-items-center justify-content-center rounded-circle mb-3 mx-auto"
+                     style="width:64px;height:64px;background:#fff1f2">
+                    <i class="bi bi-trash3-fill" style="font-size:1.8rem;color:#dc2626"></i>
+                </div>
+                <h5 class="fw-700 mb-2" style="font-weight:700">Confirmar Eliminación</h5>
+                <p class="text-muted mb-1" style="font-size:.9rem">
+                    ¿Estás seguro que deseas eliminar la marca
+                </p>
+                <p class="fw-700 mb-3" id="marcaNombreEliminar" style="font-size:1.05rem;color:#0f172a"></p>
+                <div class="alert d-flex align-items-center gap-2 text-start py-2"
+                     style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;font-size:.82rem;color:#92400e">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    Esta acción <strong>no se puede deshacer</strong>. El registro será eliminado permanentemente.
+                </div>
+                <input type="hidden" id="marcaEliminarId"/>
+            </div>
+            <div class="modal-footer border-0 pt-0 justify-content-center gap-3 pb-4">
+                <button type="button" class="btn btn-outline-custom px-4" data-bs-dismiss="modal">
+                    <i class="bi bi-x me-1"></i>Cancelar
+                </button>
+                <button type="button" class="btn px-4 fw-600"
+                        style="background:#dc2626;color:#fff;border-radius:8px;font-weight:600"
+                        onclick="eliminarMarca()">
+                    <i class="bi bi-trash3 me-1"></i>Sí, eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════ TOAST CONTAINER ═══════════════ -->
+<div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer"></div>
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // ══════════════════════════════════════════════
+    //  ESTADO GLOBAL
+    // ══════════════════════════════════════════════
+    let marcaEditandoId = null;
+    let modoActual = 'jpa';       // 'jpa' | 'native'
+    let debounceTimer = null;
+
+    // ══════════════════════════════════════════════
+    //  INICIO
+    // ══════════════════════════════════════════════
+    document.addEventListener('DOMContentLoaded', () => cargarMarcas());
+
+    // ══════════════════════════════════════════════
+    //  SELECTOR DE IMPLEMENTACIÓN
+    // ══════════════════════════════════════════════
+    function setMode(modo) {
+        modoActual = modo;
+
+        document.getElementById('btnJpa').className    = modo === 'jpa'    ? 'btn btn-sm btn-primary'          : 'btn btn-sm btn-outline-secondary';
+        document.getElementById('btnNative').className = modo === 'native' ? 'btn btn-sm btn-success'          : 'btn btn-sm btn-outline-secondary';
+
+        document.getElementById('modeLabel').innerHTML = modo === 'jpa'
+            ? '<span class="impl-badge impl-jpa">JPA</span>'
+            : '<span class="impl-badge impl-native">Stored Procedures</span>';
+
+        cargarMarcas();
+    }
+
+    function apiBase() {
+        return modoActual === 'jpa' ? '/api/jpa/marcas' : '/api/native/marcas';
+    }
+
+    // ══════════════════════════════════════════════
+    //  CARGAR / BUSCAR
+    // ══════════════════════════════════════════════
+    async function cargarMarcas() {
+        mostrarLoading();
+        try {
+            const res = await fetch(apiBase());
+            const marcas = await res.json();
+            renderTabla(marcas);
+        } catch (e) {
+            mostrarError('No se pudo conectar al servidor.');
+        }
+    }
+
+    async function buscar() {
+        const nombre       = document.getElementById('searchNombre').value.trim();
+        const paisOrigen   = document.getElementById('searchPaisOrigen').value.trim();
+        const descripcion  = document.getElementById('searchDescripcion').value.trim();
+
+        const params = new URLSearchParams();
+        if (nombre)      params.append('nombre', nombre);
+        if (paisOrigen)  params.append('paisOrigen', paisOrigen);
+        if (descripcion) params.append('descripcion', descripcion);
+
+        mostrarLoading();
+        try {
+            const url = apiBase() + (params.toString() ? '?' + params.toString() : '');
+            const res = await fetch(url);
+            const marcas = await res.json();
+            renderTabla(marcas);
+        } catch (e) {
+            mostrarError('Error al realizar la búsqueda.');
+        }
+    }
+
+    function buscarConDebounce() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(buscar, 350);
+    }
+
+    function limpiarBusqueda() {
+        document.getElementById('searchNombre').value      = '';
+        document.getElementById('searchPaisOrigen').value  = '';
+        document.getElementById('searchDescripcion').value = '';
+        cargarMarcas();
+    }
+
+    // ══════════════════════════════════════════════
+    //  RENDERIZADO DE TABLA
+    // ══════════════════════════════════════════════
+    function renderTabla(marcas) {
+        const tbody = document.getElementById('tablaMarcas');
+        document.getElementById('totalCount').textContent =
+            marcas.length === 1 ? '1 registro' : marcas.length + ' registros';
+
+        if (marcas.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-state">
+                            <i class="bi bi-inbox d-block"></i>
+                            <p class="mb-0 fw-semibold">No se encontraron marcas</p>
+                            <small>Intenta con otros criterios de búsqueda o crea una nueva marca.</small>
+                        </div>
+                    </td>
+                </tr>`;
+            return;
+        }
+
+        tbody.innerHTML = marcas.map(m => `
+            <tr>
+                <td><span class="marca-id">#${m.id}</span></td>
+                <td>
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="d-flex align-items-center justify-content-center rounded-2 flex-shrink-0"
+                             style="width:32px;height:32px;background:#eff6ff">
+                            <i class="bi bi-phone text-primary" style="font-size:.9rem"></i>
+                        </div>
+                        <span class="marca-nombre">${escHtml(m.nombre)}</span>
+                    </div>
+                </td>
+                <td>
+                    ${m.paisOrigen
+                        ? `<span class="d-flex align-items-center gap-1"><i class="bi bi-geo-alt text-muted" style="font-size:.8rem"></i>${escHtml(m.paisOrigen)}</span>`
+                        : '<span class="text-muted" style="font-size:.82rem">—</span>'}
+                </td>
+                <td>${m.anioFundacion ? `<span class="marca-anio">${m.anioFundacion}</span>` : '<span class="text-muted">—</span>'}</td>
+                <td>
+                    <span style="font-size:.83rem;color:#475569;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:260px">
+                        ${m.descripcion ? escHtml(m.descripcion) : '<em class="text-muted">Sin descripción</em>'}
+                    </span>
+                </td>
+                <td>
+                    ${m.estado
+                        ? '<span class="badge-activo"><i class="bi bi-check-circle-fill me-1"></i>Activo</span>'
+                        : '<span class="badge-inactivo"><i class="bi bi-x-circle-fill me-1"></i>Inactivo</span>'}
+                </td>
+                <td class="text-center">
+                    <div class="d-flex justify-content-center gap-1">
+                        <button class="btn-edit" onclick="abrirModalEditar(${m.id})" title="Editar">
+                            <i class="bi bi-pencil-fill"></i>
+                        </button>
+                        <button class="btn-delete" onclick="abrirModalEliminar(${m.id}, '${escHtml(m.nombre)}')" title="Eliminar">
+                            <i class="bi bi-trash3-fill"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function mostrarLoading() {
+        document.getElementById('tablaMarcas').innerHTML = `
+            <tr class="loading-row">
+                <td colspan="7">
+                    <div class="d-flex justify-content-center align-items-center gap-2 text-muted">
+                        <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                        <span>Cargando…</span>
+                    </div>
+                </td>
+            </tr>`;
+        document.getElementById('totalCount').textContent = '…';
+    }
+
+    // ══════════════════════════════════════════════
+    //  MODAL CREAR / EDITAR
+    // ══════════════════════════════════════════════
+    function abrirModalCrear() {
+        marcaEditandoId = null;
+        document.getElementById('modalTitulo').textContent = 'Nueva Marca';
+        document.getElementById('btnGuardar').innerHTML = '<i class="bi bi-plus-circle me-1"></i>Crear Marca';
+        document.getElementById('formMarca').reset();
+        document.getElementById('fEstado').checked = true;
+        limpiarValidacion();
+        new bootstrap.Modal(document.getElementById('modalMarca')).show();
+    }
+
+    async function abrirModalEditar(id) {
+        try {
+            const res = await fetch(apiBase() + '/' + id);
+            if (!res.ok) { mostrarToast('No se encontró la marca.', 'danger'); return; }
+            const m = await res.json();
+
+            marcaEditandoId = m.id;
+            document.getElementById('modalTitulo').textContent  = 'Editar Marca';
+            document.getElementById('btnGuardar').innerHTML = '<i class="bi bi-check-lg me-1"></i>Actualizar';
+            document.getElementById('fNombre').value         = m.nombre       || '';
+            document.getElementById('fPaisOrigen').value     = m.paisOrigen   || '';
+            document.getElementById('fAnioFundacion').value  = m.anioFundacion || '';
+            document.getElementById('fDescripcion').value    = m.descripcion  || '';
+            document.getElementById('fEstado').checked       = m.estado !== false;
+
+            limpiarValidacion();
+            new bootstrap.Modal(document.getElementById('modalMarca')).show();
+        } catch (e) {
+            mostrarToast('Error al cargar la marca.', 'danger');
+        }
+    }
+
+    async function guardarMarca() {
+        const form = document.getElementById('formMarca');
+        const nombre = document.getElementById('fNombre').value.trim();
+
+        if (!nombre) {
+            document.getElementById('fNombre').classList.add('is-invalid');
+            return;
+        }
+        document.getElementById('fNombre').classList.remove('is-invalid');
+
+        const payload = {
+            nombre:        nombre,
+            paisOrigen:    document.getElementById('fPaisOrigen').value.trim()    || null,
+            anioFundacion: document.getElementById('fAnioFundacion').value        ? parseInt(document.getElementById('fAnioFundacion').value) : null,
+            descripcion:   document.getElementById('fDescripcion').value.trim()   || null,
+            estado:        document.getElementById('fEstado').checked
+        };
+
+        const url    = marcaEditandoId ? apiBase() + '/' + marcaEditandoId : apiBase();
+        const method = marcaEditandoId ? 'PUT' : 'POST';
+
+        const btn = document.getElementById('btnGuardar');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Guardando…';
+
+        try {
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (res.ok) {
+                bootstrap.Modal.getInstance(document.getElementById('modalMarca')).hide();
+                await cargarMarcas();
+                mostrarToast(
+                    marcaEditandoId ? 'Marca actualizada correctamente.' : 'Marca creada correctamente.',
+                    'success'
+                );
+            } else {
+                const data = await res.json().catch(() => ({}));
+                mostrarToast(data.error || 'Error al guardar la marca.', 'danger');
+            }
+        } catch (e) {
+            mostrarToast('Error de conexión.', 'danger');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = marcaEditandoId
+                ? '<i class="bi bi-check-lg me-1"></i>Actualizar'
+                : '<i class="bi bi-plus-circle me-1"></i>Crear Marca';
+        }
+    }
+
+    // ══════════════════════════════════════════════
+    //  MODAL ELIMINAR
+    // ══════════════════════════════════════════════
+    function abrirModalEliminar(id, nombre) {
+        document.getElementById('marcaEliminarId').value       = id;
+        document.getElementById('marcaNombreEliminar').textContent = '"' + nombre + '"';
+        new bootstrap.Modal(document.getElementById('modalEliminar')).show();
+    }
+
+    async function eliminarMarca() {
+        const id = document.getElementById('marcaEliminarId').value;
+        try {
+            const res = await fetch(apiBase() + '/' + id, { method: 'DELETE' });
+            bootstrap.Modal.getInstance(document.getElementById('modalEliminar')).hide();
+            if (res.ok || res.status === 204) {
+                await cargarMarcas();
+                mostrarToast('Marca eliminada correctamente.', 'success');
+            } else {
+                mostrarToast('No se pudo eliminar la marca.', 'danger');
+            }
+        } catch (e) {
+            mostrarToast('Error de conexión al eliminar.', 'danger');
+        }
+    }
+
+    // ══════════════════════════════════════════════
+    //  TOAST NOTIFICATIONS
+    // ══════════════════════════════════════════════
+    function mostrarToast(mensaje, tipo = 'success') {
+        const icons = { success: 'bi-check-circle-fill', danger: 'bi-x-circle-fill', warning: 'bi-exclamation-triangle-fill' };
+        const colors = { success: '#16a34a', danger: '#dc2626', warning: '#d97706' };
+
+        const id = 'toast-' + Date.now();
+        const html = `
+            <div id="${id}" class="toast align-items-center border-0 toast-${tipo}" role="alert"
+                 style="background:#fff;box-shadow:0 8px 32px rgba(0,0,0,.12);border-radius:10px;min-width:280px">
+                <div class="d-flex align-items-center gap-2 p-3">
+                    <i class="bi ${icons[tipo]}" style="font-size:1.1rem;color:${colors[tipo]};flex-shrink:0"></i>
+                    <span style="font-size:.88rem;font-weight:500;flex:1">${escHtml(mensaje)}</span>
+                    <button type="button" class="btn-close btn-close-sm ms-1" data-bs-dismiss="toast"></button>
+                </div>
+            </div>`;
+
+        const container = document.getElementById('toastContainer');
+        container.insertAdjacentHTML('beforeend', html);
+        const toastEl = document.getElementById(id);
+        const toast = new bootstrap.Toast(toastEl, { delay: 3500 });
+        toast.show();
+        toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
+    }
+
+    // ══════════════════════════════════════════════
+    //  UTILIDADES
+    // ══════════════════════════════════════════════
+    function escHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function limpiarValidacion() {
+        document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+    }
+
+    function mostrarError(msg) {
+        document.getElementById('tablaMarcas').innerHTML = `
+            <tr><td colspan="7">
+                <div class="empty-state">
+                    <i class="bi bi-exclamation-triangle text-danger d-block"></i>
+                    <p class="mb-0 fw-semibold text-danger">${escHtml(msg)}</p>
+                </div>
+            </td></tr>`;
+    }
+</script>
+</body>
+</html>
